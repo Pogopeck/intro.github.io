@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICPA // Interview Narrative Pipeline — Chandan "Pogo" Sahoo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0D12;
+  --surface:#13161F;
+  --surface-2:#1A1E29;
+  --border:#262B38;
+  --amber:#F5C84B;
+  --amber-dim:#7A6A35;
+  --mint:#7FE8C4;
+  --mint-dim:#3E7A68;
+  --coral:#FF6B6B;
+  --text:#E9EBF0;
+  --text-dim:#8B93A8;
+  --text-faint:#565D70;
+  --mono:'JetBrains Mono',monospace;
+  --display:'Space Grotesk',sans-serif;
+  --body:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--body);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--amber);color:#0B0D12;}
+
+/* ===== scrollbar ===== */
+::-webkit-scrollbar{width:8px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:var(--text-faint);}
+
+/* ===== top bar ===== */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(11,13,18,0.85);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:14px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar .brand{
+  font-family:var(--mono);font-size:13px;color:var(--text-dim);
+  display:flex;align-items:center;gap:10px;
+}
+.topbar .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.topbar .progress-label{font-family:var(--mono);font-size:12px;color:var(--text-faint);}
+
+.progress-track{position:fixed;top:0;left:0;height:2px;background:var(--border);width:100%;z-index:101;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--mint));width:0%;transition:width .1s linear;}
+
+/* ===== layout ===== */
+.shell{
+  display:grid;
+  grid-template-columns:240px 1fr 320px;
+  max-width:1500px;
+  margin:0 auto;
+  padding-top:64px;
+}
+@media (max-width:1180px){
+  .shell{grid-template-columns:1fr;}
+  .rail,.assembler{display:none;}
+}
+
+/* ===== left rail nav ===== */
+.rail{
+  position:sticky;top:64px;align-self:start;
+  height:calc(100vh - 64px);
+  padding:32px 16px;
+  display:flex;flex-direction:column;gap:2px;
+  overflow-y:auto;
+}
+.rail-title{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  color:var(--text-faint);text-transform:uppercase;margin-bottom:14px;padding-left:12px;
+}
+.rail a{
+  display:flex;align-items:center;gap:10px;
+  text-decoration:none;color:var(--text-dim);
+  font-size:13px;font-family:var(--mono);
+  padding:9px 12px;border-radius:7px;
+  border-left:2px solid transparent;
+  transition:all .15s ease;
+}
+.rail a .n{color:var(--text-faint);width:18px;flex-shrink:0;}
+.rail a:hover{color:var(--text);background:var(--surface);}
+.rail a.active{color:var(--amber);background:var(--surface-2);border-left-color:var(--amber);}
+.rail a.active .n{color:var(--amber);}
+.rail-foot{margin-top:auto;padding:14px 12px;font-family:var(--mono);font-size:10.5px;color:var(--text-faint);border-top:1px solid var(--border);line-height:1.7;}
+
+/* ===== main column ===== */
+main{padding:0 40px 120px;min-width:0;}
+
+/* ===== hero ===== */
+.hero{padding:64px 0 56px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+.hero .eyebrow{
+  font-family:var(--mono);font-size:12px;color:var(--mint);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px;
+  display:flex;align-items:center;gap:10px;
+}
+.hero .eyebrow::before{content:'';width:24px;height:1px;background:var(--mint);}
+.hero h1{
+  font-family:var(--display);font-weight:700;
+  font-size:clamp(34px,5vw,54px);line-height:1.08;
+  letter-spacing:-0.02em;margin-bottom:20px;
+  background:linear-gradient(180deg,#fff 0%,var(--text) 60%,var(--text-dim) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero h1 span{color:var(--amber);-webkit-text-fill-color:var(--amber);}
+.hero p.lede{font-size:16.5px;color:var(--text-dim);max-width:640px;margin-bottom:28px;}
+.hero-stats{display:flex;gap:28px;flex-wrap:wrap;}
+.hstat{font-family:var(--mono);}
+.hstat .val{font-size:22px;font-weight:600;color:var(--mint);display:block;}
+.hstat .lbl{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.05em;}
+
+/* ===== pipeline dag visual ===== */
+.dag{
+  margin:36px 0 0;padding:20px 22px;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  font-family:var(--mono);font-size:11.5px;color:var(--text-faint);
+  overflow-x:auto;white-space:nowrap;
+}
+.dag .node{display:inline-block;padding:5px 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);color:var(--text-dim);margin:2px;}
+.dag .node.gold{border-color:var(--amber-dim);color:var(--amber);}
+.dag .arrow{color:var(--text-faint);margin:0 4px;}
+
+/* ===== stage sections ===== */
+.stage{
+  position:relative;
+  padding:56px 0 8px;
+  border-bottom:1px solid var(--border);
+  scroll-margin-top:80px;
+}
+.stage:last-of-type{border-bottom:none;}
+.stage-head{display:flex;align-items:baseline;gap:18px;margin-bottom:6px;}
+.stage-num{
+  font-family:var(--display);font-weight:700;font-size:15px;
+  color:var(--bg);background:var(--amber);
+  width:40px;height:40px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.stage-titles h2{font-family:var(--display);font-size:25px;font-weight:600;letter-spacing:-.01em;}
+.stage-titles .sub{font-family:var(--mono);font-size:12px;color:var(--text-dim);margin-top:3px;}
+.stage-prompt{
+  margin:22px 0 26px;padding:14px 18px;
+  border-left:2px solid var(--mint-dim);
+  background:linear-gradient(90deg,rgba(127,232,196,0.06),transparent);
+  font-size:14.5px;color:var(--text-dim);font-style:italic;border-radius:0 8px 8px 0;
+}
+
+/* generic card */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:22px 24px;margin-bottom:18px;
+}
+.card-label{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--text-faint);margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.card-label .sw{width:6px;height:6px;border-radius:50%;background:var(--amber);}
+.card-label.mint .sw{background:var(--mint);}
+.card-label.coral .sw{background:var(--coral);}
+
+/* spoken answer block */
+.spoken{
+  background:linear-gradient(135deg,rgba(245,200,75,0.07),rgba(127,232,196,0.04));
+  border:1px solid var(--amber-dim);
+}
+.spoken p{font-size:15px;color:var(--text);}
+.spoken .quote-mark{font-family:var(--display);font-size:30px;color:var(--amber);line-height:0;display:block;margin-bottom:-4px;}
+
+/* metric chips */
+.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;}
+.chip{
+  font-family:var(--mono);font-size:12.5px;
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:7px;padding:7px 12px;color:var(--text-dim);
+  display:flex;align-items:center;gap:7px;
+}
+.chip b{color:var(--mint);font-weight:600;}
+.chip.bad b{color:var(--coral);}
+
+/* code blocks */
+.codeblock{
+  background:#0E1016;border:1px solid var(--border);border-radius:10px;
+  margin:16px 0;overflow:hidden;
+}
+.codeblock .ch{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);
+  font-family:var(--mono);font-size:11.5px;color:var(--text-faint);
+}
+.codeblock .ch .dots{display:flex;gap:5px;}
+.codeblock .ch .dots span{width:8px;height:8px;border-radius:50%;background:#3A4051;}
+.codeblock pre{
+  padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;
+  line-height:1.65;color:#C7CCDA;
+}
+.codeblock pre .c{color:#5C6478;}
+.codeblock pre .kw{color:#F5C84B;}
+.codeblock pre .fn{color:#7FE8C4;}
+.codeblock pre .str{color:#A8D8A8;}
+.codeblock pre .num{color:#E89BFF;}
+
+/* two-col grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:760px){.grid2{grid-template-columns:1fr;}}
+
+/* term glossary */
+.term{
+  display:grid;grid-template-columns:170px 1fr;gap:14px;
+  padding:12px 0;border-bottom:1px dashed var(--border);
+}
+.term:last-child{border-bottom:none;}
+.term dt{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:600;}
+.term dd{font-size:13.5px;color:var(--text-dim);}
+@media (max-width:600px){.term{grid-template-columns:1fr;gap:4px;}}
+
+/* DSA cards */
+.dsa-card{border-left:3px solid var(--mint-dim);}
+.dsa-card .why{
+  margin-top:10px;font-size:13px;color:var(--text-dim);
+  background:rgba(127,232,196,0.05);padding:10px 14px;border-radius:7px;
+}
+.dsa-card .why b{color:var(--mint);}
+
+/* tag pills */
+.pill{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;
+  padding:3px 9px;border-radius:99px;border:1px solid var(--border);
+  color:var(--text-faint);margin-right:6px;margin-bottom:6px;
+}
+
+/* curveball / pushback box */
+.curveball{
+  border:1px solid var(--coral);background:rgba(255,107,107,0.05);
+}
+.curveball .card-label{color:var(--coral);}
+
+/* checklist */
+.checklist{list-style:none;}
+.checklist li{
+  position:relative;padding:7px 0 7px 26px;font-size:13.5px;color:var(--text-dim);
+}
+.checklist li::before{
+  content:'';position:absolute;left:0;top:11px;width:13px;height:13px;
+  border:1.5px solid var(--mint);border-radius:3px;
+}
+
+/* timeline number circle for step lists */
+ol.steps{list-style:none;counter-reset:step;}
+ol.steps li{
+  counter-increment:step;position:relative;padding:10px 0 10px 38px;
+  font-size:13.5px;color:var(--text-dim);
+}
+ol.steps li::before{
+  content:counter(step);position:absolute;left:0;top:9px;
+  width:22px;height:22px;border-radius:50%;background:var(--surface-2);
+  border:1px solid var(--border);color:var(--amber);font-family:var(--mono);
+  font-size:11px;display:flex;align-items:center;justify-content:center;
+}
+ol.steps li b{color:var(--text);}
+
+h3.minihead{font-family:var(--display);font-size:16px;font-weight:600;margin:22px 0 10px;color:var(--text);}
+p.bodytext{font-size:14px;color:var(--text-dim);margin-bottom:10px;}
+p.bodytext b{color:var(--text);font-weight:600;}
+
+/* ===== right assembler panel ===== */
+.assembler{
+  position:sticky;top:64px;align-self:start;
+  height:calc(100vh - 64px);
+  border-left:1px solid var(--border);
+  padding:28px 20px;
+  display:flex;flex-direction:column;
+}
+.assembler-head{margin-bottom:16px;}
+.assembler-head .at{font-family:var(--mono);font-size:11px;color:var(--mint);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.assembler-head .at::before{content:'';width:6px;height:6px;background:var(--mint);border-radius:50%;box-shadow:0 0 6px var(--mint);}
+.assembler-head .sub2{font-size:11px;color:var(--text-faint);margin-top:6px;}
+.assembler-body{
+  flex:1;overflow-y:auto;font-family:var(--body);font-size:12.8px;
+  color:var(--text-dim);line-height:1.75;padding-right:4px;
+}
+.assembler-body .seg{
+  opacity:0.25;transition:opacity .4s ease,color .4s ease;
+  padding:2px 0;
+}
+.assembler-body .seg.lit{opacity:1;color:var(--text);}
+.assembler-body .seg .tag{
+  display:block;font-family:var(--mono);font-size:9.5px;color:var(--text-faint);
+  text-transform:uppercase;letter-spacing:.06em;margin-top:10px;margin-bottom:2px;
+}
+.assembler-foot{
+  margin-top:14px;padding-top:14px;border-top:1px solid var(--border);
+  font-family:var(--mono);font-size:10.5px;color:var(--text-faint);
+}
+.assembler-foot .timer{color:var(--amber);}
+
+/* footer */
+.endnote{padding:60px 0 20px;text-align:center;}
+.endnote p{font-family:var(--mono);font-size:12px;color:var(--text-faint);}
+.endnote .sig{color:var(--amber);font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span> ICPA_INTERVIEW_PIPELINE.exe — Chandan "Pogo" Sahoo</div>
+  <div class="progress-label" id="topLabel">STAGE 0 / 8</div>
+</div>
+
+<div class="shell">
+
+  <!-- LEFT RAIL -->
+  <nav class="rail" id="rail">
+    <div class="rail-title">Pipeline Stages</div>
+    <a href="#s1"><span class="n">01</span> Objective</a>
+    <a href="#s2"><span class="n">02</span> Your Role</a>
+    <a href="#s3"><span class="n">03</span> The Data</a>
+    <a href="#s4"><span class="n">04</span> Tools & Tech</a>
+    <a href="#s5"><span class="n">05</span> The Process</a>
+    <a href="#s6"><span class="n">06</span> Key Insights</a>
+    <a href="#s7"><span class="n">07</span> Business Impact</a>
+    <a href="#s8"><span class="n">08</span> Challenges & Learning</a>
+    <div class="rail-foot">
+      ANCHOR PROJECT:<br>ICPA — Vodafone<br>50K emails/day · 3-tier LangGraph<br>91% RAGAS faithfulness
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <section class="hero">
+      <div class="eyebrow">Interview narrative · production AI systems</div>
+      <h1>Tell your <span>ICPA story</span><br>like a system, not a summary.</h1>
+      <p class="lede">This guide takes the 8-step storytelling framework from your reference slides and rebuilds every step using your real project — Vodafone's Intelligent Claims Processing Automation. Each stage gives you the spoken answer, the metrics that back it, the code that proves it, and the follow-up questions it invites.</p>
+      <div class="hero-stats">
+        <div class="hstat"><span class="val">50,000/day</span><span class="lbl">emails processed</span></div>
+        <div class="hstat"><span class="val">72%→91%</span><span class="lbl">RAGAS faithfulness</span></div>
+        <div class="hstat"><span class="val">40%→12%</span><span class="lbl">LLM escalation rate</span></div>
+        <div class="hstat"><span class="val">~85%</span><span class="lbl">cache hit rate</span></div>
+        <div class="hstat"><span class="val">~95%</span><span class="lbl">traffic at $0 LLM cost</span></div>
+      </div>
+
+      <div class="dag">
+        <span class="node">Email Ingest</span><span class="arrow">→</span>
+        <span class="node">Presidio PII Mask</span><span class="arrow">→</span>
+        <span class="node gold">Tier 1: TF-IDF</span><span class="arrow">→</span>
+        <span class="node gold">Tier 2: RAG (Qdrant+Cohere)</span><span class="arrow">→</span>
+        <span class="node gold">Tier 3: LLM Fallback</span><span class="arrow">→</span>
+        <span class="node">Redis Cache</span><span class="arrow">→</span>
+        <span class="node">KEDA Autoscale (EKS)</span>
+      </div>
+    </section>
+
+    <!-- STAGE 1 -->
+    <section class="stage" id="s1" data-title="Objective">
+      <div class="stage-head">
+        <div class="stage-num">01</div>
+        <div class="stage-titles"><h2>Start with the objective</h2><div class="sub">// define the business problem in one breath</div></div>
+      </div>
+      <div class="stage-prompt">Clearly define the business problem and the goal of the project — before any tech, give the interviewer the "why."</div>
+
+      <div class="card spoken">
+        <div class="card-label"><span class="sw"></span>Say this</div>
+        <span class="quote-mark">"</span>
+        <p>Vodafone's claims team was manually triaging around 50,000 German-language insurance emails every day. Most of it was repetitive — status checks, document requests — but it was eating analyst time and routing accuracy was inconsistent across shifts. My objective was to build an automated pipeline, called ICPA, that could classify and respond to these emails correctly without losing the accuracy a trained human triager would have, while keeping it cheap enough to run at that volume every single day.</p>
+      </div>
+
+      <div class="metrics">
+        <span class="chip">Volume: <b>~50,000 emails/day</b></span>
+        <span class="chip">Language: <b>German (GDPR-scoped)</b></span>
+        <span class="chip">Constraint: <b>cost-per-email at scale</b></span>
+      </div>
+
+      <h3 class="minihead">Why this framing works</h3>
+      <p class="bodytext">Interviewers grade the opening 15 seconds disproportionately. Leading with <b>scale (50K/day)</b> and <b>constraint (German, GDPR)</b> signals this wasn't a toy RAG demo — it forces the next question to be about engineering tradeoffs, not "what is RAG."</p>
+
+      <div class="card">
+        <div class="card-label mint"><span class="sw"></span>Likely follow-up</div>
+        <p class="bodytext" style="margin-bottom:0">"Why not just fine-tune one big model on all of it?" → <b>Answer:</b> cost and latency. A single LLM call on every email at 50K/day is not economical or fast enough; that constraint is exactly what justified the tiered design in Stage 4.</p>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section class="stage" id="s2" data-title="Your Role">
+      <div class="stage-head">
+        <div class="stage-num">02</div>
+        <div class="stage-titles"><h2>Describe your role</h2><div class="sub">// what you owned vs. what the team owned</div></div>
+      </div>
+      <div class="stage-prompt">Specify what you personally contributed — interviewers are listening for "I," not just "we."</div>
+
+      <div class="card spoken">
+        <div class="card-label"><span class="sw"></span>Say this</div>
+        <span class="quote-mark">"</span>
+        <p>I owned the retrieval and orchestration layer end to end — designing the three-tier LangGraph architecture, choosing and integrating the embedding model, migrating our vector store from ChromaDB to Qdrant for production, and building the evaluation loop with RAGAS so we could measure whether changes actually reduced hallucinations. I also implemented the PII anonymization layer with Presidio so the data we sent downstream — even to our own LLM — stayed GDPR-compliant.</p>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-label"><span class="sw"></span>You owned</div>
+          <ul class="checklist">
+            <li>LangGraph 3-tier routing logic</li>
+            <li>Embedding model selection (Cohere multilingual-v3)</li>
+            <li>ChromaDB → Qdrant production migration</li>
+            <li>RAGAS evaluation harness</li>
+            <li>Presidio PII anonymization (GDPR Art. 32)</li>
+            <li>Redis semantic caching layer</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-label mint"><span class="sw"></span>Team / infra-shared</div>
+          <ul class="checklist">
+            <li>KEDA autoscaling policy on EKS</li>
+            <li>Ground-truth labeling guidelines</li>
+            <li>Compliance sign-off process</li>
+            <li>OCR ingestion (Textract) pipeline</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card curveball">
+        <div class="card-label"><span class="sw"></span>Curveball: "What if I ask the OCR person on your team the same question?"</div>
+        <p class="bodytext" style="margin-bottom:0">They'd describe Textract and extract_msg parsing — a different layer. This is good. It shows the project had real division of labor instead of one person claiming the whole system. Don't be afraid to name the boundary of your ownership explicitly.</p>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section class="stage" id="s3" data-title="The Data">
+      <div class="stage-head">
+        <div class="stage-num">03</div>
+        <div class="stage-titles"><h2>Mention the data</h2><div class="sub">// source, size, shape, sensitivity</div></div>
+      </div>
+      <div class="stage-prompt">Highlight the dataset — source and size — and for an LLM/RAG system, also its sensitivity and language profile.</div>
+
+      <div class="card spoken">
+        <div class="card-label"><span class="sw"></span>Say this</div>
+        <span class="quote-mark">"</span>
+        <p>The data was unstructured German insurance correspondence — roughly 50,000 emails a day, plus attached scanned documents we ran through Textract OCR. It included claim numbers, policy details, and personal information, so before anything touched our retrieval index or an LLM, it passed through a Presidio-based anonymization step that replaced PII with typed, reversible placeholders — meaning we could de-anonymize the final response before it went back to the customer, but the LLM itself never saw raw personal data.</p>
+      </div>
+
+      <div class="metrics">
+        <span class="chip">Source: <b>Email + scanned attachments</b></span>
+        <span class="chip">OCR: <b>AWS Textract, extract_msg</b></span>
+        <span class="chip">Sensitivity: <b>GDPR Art. 32 — reversible PII masking</b></span>
+        <span class="chip">Embedding: <b>Cohere multilingual-v3 / e5-large</b></span>
+      </div>
+
+      <h3 class="minihead">Why "reversible" is the word that matters here</h3>
+      <p class="bodytext">Most candidates say "we anonymized the data" and stop. Saying <b>typed, reversible placeholders</b> shows you understand the actual hard part: you need the LLM to reason over structure ("policy number X relates to claim Y") without ever seeing the real values, and then need to swap real values back in before the customer-facing reply is sent. That's a meaningfully harder design than one-way redaction.</p>
+    </section>
+
+    <!-- STAGE 4 -->
+    <section class="stage" id="s4" data-title="Tools & Tech">
+      <div class="stage-head">
+        <div class="stage-num">04</div>
+        <div class="stage-titles"><h2>Explain the tools & techniques</h2><div class="sub">// the three-tier architecture, in order of cost</div></div>
+      </div>
+      <div class="stage-prompt">Detail the tools, frameworks, and methodologies — and more importantly, justify why each one was chosen over the obvious alternative.</div>
+
+      <div class="card spoken">
+        <div class="card-label"><span class="sw"></span>Say this</div>
+        <span class="quote-mark">"</span>
+        <p>I designed it as a three-tier cascade ordered by cost. Tier one was a TF-IDF classifier — near-zero cost, handled the most repetitive, templated queries. If confidence was low, it escalated to tier two: a RAG pipeline using hybrid retrieval over Qdrant with Cohere embeddings, with a Redis semantic cache in front of it so repeated or near-duplicate queries didn't even hit the vector store. Only if both of those weren't confident enough did it escalate to tier three, an LLM fallback running on Ollama with Llama 3.2. Orchestration across all three tiers was done in LangGraph, since it let me model the escalation logic as an explicit state graph rather than nested if/else chains.</p>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-label"><span class="sw"></span>Tier 1 — TF-IDF</div>
+          <p class="bodytext" style="margin-bottom:0">Classical sparse vectorizer. Catches high-frequency templated patterns at near-zero latency and cost. This is the tier most candidates skip mentioning — and it's the one that proves you didn't reach for an LLM by default.</p>
+        </div>
+        <div class="card">
+          <div class="card-label mint"><span class="sw"></span>Tier 2 — RAG</div>
+          <p class="bodytext" style="margin-bottom:0">Qdrant (migrated from ChromaDB for production durability), Cohere multilingual embeddings, hybrid BM25 + dense retrieval with reciprocal rank fusion, Redis semantic cache (~85% hit rate) absorbing repeat traffic before it reaches the vector store.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label"><span class="sw"></span>Tier 3 — LLM fallback</div>
+        <p class="bodytext" style="margin-bottom:0">Ollama running Llama 3.2 locally — chosen specifically so the <b>last-resort</b> tier still didn't incur external API cost. This is the design decision that explains your "~95% of traffic at zero external LLM cost" metric: it's not that the LLM is rarely needed in isolation, it's that even when it IS needed, it's self-hosted.</p>
+      </div>
+
+      <h3 class="minihead">Why "tiered by cost" beats "we used RAG"</h3>
+      <p class="bodytext">Any candidate can say "I built a RAG pipeline." Far fewer can explain <b>why a request doesn't go straight to RAG</b>, or straight to an LLM. The cascade itself — escalate only on low confidence — is the actual engineering insight, and it directly answers the unspoken interviewer question: "did you just throw an LLM at everything?"</p>
+
+      <div class="card curveball">
+        <div class="card-label"><span class="sw"></span>Curveball: "Why ChromaDB first, then Qdrant — why not start with Qdrant?"</div>
+        <p class="bodytext" style="margin-bottom:0">ChromaDB was the right tool for fast prototyping — in-process, near-zero setup, easy to iterate on chunking strategy. Once retrieval quality stabilized and we needed production durability, horizontal scaling, and better filtering, Qdrant was the right migration. Naming this honestly (prototype tool ≠ production tool) reads as engineering maturity, not indecision.</p>
+      </div>
+    </section>
+
+    <!-- STAGE 5 -->
+    <section class="stage" id="s5" data-title="The Process">
+      <div class="stage-head">
+        <div class="stage-num">05</div>
+        <div class="stage-titles"><h2>Discuss the process</h2><div class="sub">// the step-by-step build, told as a build log</div></div>
+      </div>
+      <div class="stage-prompt">Walk through the step-by-step approach — sequence matters more than detail here.</div>
+
+      <div class="card spoken">
+        <div class="card-label"><span class="sw"></span>Say this</div>
+        <span class="quote-mark">"</span>
+        <p>I started by ingesting raw emails and OCR'd attachments, then ran them through Presidio for PII masking. Next came chunking and embedding the cleaned documents into the vector store. I built the TF-IDF tier first as a cheap baseline, then layered the RAG tier on top, and added the LLM fallback last — deliberately last, because I wanted the system to only reach for the most expensive option when the cheaper tiers had already proven insufficient. Throughout, I ran everything through a RAGAS evaluation loop so every change to chunking, retrieval, or reranking had a faithfulness number attached to it, not just a vibe.</p>
+      </div>
+
+      <ol class="steps">
+        <li><b>Ingest</b> — raw emails (extract_msg) + scanned attachments via AWS Textract OCR.</li>
+        <li><b>Anonymize</b> — Presidio detects and replaces PII with typed, reversible placeholders before anything is embedded or sent to an LLM.</li>
+        <li><b>Chunk & embed</b> — semantic chunking, Cohere multilingual-v3 embeddings for German-language GDPR compliance.</li>
+        <li><b>Build Tier 1 baseline</b> — TF-IDF classifier on the most repetitive query types; measure confidence threshold for escalation.</li>
+        <li><b>Layer Tier 2</b> — hybrid BM25 + dense retrieval into Qdrant, reranked with a cross-encoder, cached in Redis.</li>
+        <li><b>Add Tier 3 fallback last</b> — Ollama/Llama 3.2, only triggered when Tiers 1–2 confidence is below threshold.</li>
+        <li><b>Evaluate continuously</b> — RAGAS faithfulness scoring on every pipeline change; track escalation rate as the cost signal.</li>
+        <li><b>Operationalize</b> — KEDA-based autoscaling on EKS to absorb email volume spikes without over-provisioning idle capacity.</li>
+      </ol>
+    </section>
+
+    <!-- STAGE 6 -->
+    <section class="stage" id="s6" data-title="Key Insights">
+      <div class="stage-head">
+        <div class="stage-num">06</div>
+        <div class="stage-titles"><h2>Highlight key insights</h2><div class="sub">// the discovery that changed the design</div></div>
+      </div>
+      <div class="stage-prompt">Share the actionable insight you discovered — not just a metric, but something that changed what you built next.</div>
+
+      <div class="card spoken">
+        <div class="card-label"><span class="sw"></span>Say this</div>
+        <span class="quote-mark">"</span>
+        <p>The key insight was that most failures weren't retrieval failures — they were hallucinations where the retrieved context was correct but the LLM still drifted from it, especially on multi-claim emails that referenced more than one policy number. That's why I focused the RAGAS evaluation specifically on faithfulness rather than just relevance, and added stricter grounding checks. That single shift — measuring faithfulness, not just whether we retrieved the right chunk — is what took us from 72% to 91% and let us cut the LLM escalation rate from 40% down to 12%, because the system became confident enough to resolve more cases at the cheaper tiers.</p>
+      </div>
+
+      <div class="metrics">
+        <span class="chip">RAGAS faithfulness: <b>72% → 91%</b></span>
+        <span class="chip">LLM escalation rate: <b>40% → 12%</b></span>
+        <span class="chip">Redis cache hit rate: <b>~85%</b></span>
+      </div>
+
+      <h3 class="minihead">Why this is the strongest line in the whole story</h3>
+      <p class="bodytext">It connects a <b>measurement choice</b> (faithfulness over relevance) directly to a <b>system-level outcome</b> (escalation rate dropped). That causal chain — "we measured the right thing, so we could trust the cheap tiers more, so fewer requests needed the expensive tier" — is exactly the kind of reasoning that separates "I used RAGAS" from "I understood what RAGAS was telling me."</p>
+    </section>
+
+    <!-- STAGE 7 -->
+    <section class="stage" id="s7" data-title="Business Impact">
+      <div class="stage-head">
+        <div class="stage-num">07</div>
+        <div class="stage-titles"><h2>Show the business impact</h2><div class="sub">// translate engineering metrics into money and time</div></div>
+      </div>
+      <div class="stage-prompt">Quantify the value your project created — interviewers want the number that a non-technical stakeholder would care about.</div>
+
+      <div class="card spoken">
+        <div class="card-label"><span class="sw"></span>Say this</div>
+        <span class="quote-mark">"</span>
+        <p>By the time it was in production, around 95% of the 50,000 daily emails were resolved without ever calling an external LLM — handled entirely by the TF-IDF tier, the cached RAG tier, or the self-hosted fallback. That meant the marginal cost of processing each additional email was close to zero, and the analyst team could focus only on the small fraction of genuinely ambiguous, multi-claim cases instead of triaging routine status updates by hand at 50,000-a-day volume.</p>
+      </div>
+
+      <div class="metrics">
+        <span class="chip">Zero external LLM cost: <b>~95% of traffic</b></span>
+        <span class="chip">Analyst time: <b>reallocated to ambiguous cases only</b></span>
+        <span class="chip">Throughput: <b>~50,000 emails/day, autoscaled</b></span>
+      </div>
+
+      <div class="card curveball">
+        <div class="card-label"><span class="sw"></span>Curveball: "Do you have a hard dollar figure?"</div>
+        <p class="bodytext" style="margin-bottom:0">If you don't have an exact signed-off number, don't invent one — say so directly: "I don't have the exact dollar figure that finance attributed to this, but the proxy I can speak to confidently is the cost-per-email metric: ~95% of volume resolved without any external LLM call, which is the number that drove the architecture." Confidently scoping what you know is stronger than a vague guess.</p>
+      </div>
+    </section>
+
+    <!-- STAGE 8 -->
+    <section class="stage" id="s8" data-title="Challenges & Learning">
+      <div class="stage-head">
+        <div class="stage-num">08</div>
+        <div class="stage-titles"><h2>Reflect on challenges & learnings</h2><div class="sub">// the honest obstacle, and what it changed about how you build</div></div>
+      </div>
+      <div class="stage-prompt">Talk about the obstacles you faced and what you learned — generic answers here ("communication was hard") read as evasive.</div>
+
+      <div class="card spoken">
+        <div class="card-label"><span class="sw"></span>Say this</div>
+        <span class="quote-mark">"</span>
+        <p>The biggest challenge was that German insurance emails are messy in a specific way — customers reference multiple policies and claim numbers in one message, and naive chunking would split a claim's context across chunks, which is exactly what caused most of our early hallucinations. I resolved it by moving to semantic chunking and adding cross-encoder reranking so retrieval respected claim boundaries instead of arbitrary token windows. It taught me that in production RAG, the retrieval-quality problem is usually a data-structuring problem in disguise — better prompting or a bigger model wouldn't have fixed it, only better chunking did.</p>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-label coral"><span class="sw"></span>The obstacle</div>
+          <p class="bodytext" style="margin-bottom:0">Multi-claim emails → naive fixed-size chunking split context across chunk boundaries → retriever returned partial claim context → LLM hallucinated plausible-but-wrong details to fill the gap.</p>
+        </div>
+        <div class="card">
+          <div class="card-label mint"><span class="sw"></span>The fix</div>
+          <p class="bodytext" style="margin-bottom:0">Semantic chunking aligned to claim/policy boundaries + cross-encoder reranking + MMR for diversity, so retrieved context stayed coherent per claim instead of fragmenting across chunks.</p>
+        </div>
+      </div>
+
+      <h3 class="minihead">Why this beats the generic "data was messy" answer</h3>
+      <p class="bodytext">The slide example you're working from ("inconsistent data formats... built a Python script") is fine but generic — it could describe almost any project. Your version names the <b>specific failure mode</b> (multi-claim context fragmentation), the <b>specific fix</b> (semantic chunking + reranking, not "a script"), and the <b>generalizable lesson</b> (retrieval problems are often data-structuring problems). That specificity is what makes an answer memorable to an interviewer hearing six candidates a day.</p>
+    </section>
+
+    <!-- ============ PYTHON CODE LIBRARY ============ -->
+    <section class="stage" id="code" data-title="Code">
+      <div class="stage-head">
+        <div class="stage-num">＋</div>
+        <div class="stage-titles"><h2>Python reference: speak it, then show it</h2><div class="sub">// minimal snippets that back every claim above</div></div>
+      </div>
+      <div class="stage-prompt">If asked "can you show me roughly how that worked," these are short enough to sketch on a whiteboard or talk through line by line — not full production code, but the shape of it.</div>
+
+      <h3 class="minihead">1. The LangGraph tiered escalation (Stage 4 & 5)</h3>
+      <div class="codeblock">
+        <div class="ch"><span><span class="dots"><span></span><span></span><span></span></span></span><span>langgraph_router.py</span></div>
+        <pre><span class="kw">from</span> langgraph.graph <span class="kw">import</span> StateGraph, END
+<span class="kw">from</span> typing <span class="kw">import</span> TypedDict
+
+<span class="kw">class</span> <span class="fn">TriageState</span>(TypedDict):
+    email_text: str
+    tier1_conf: float
+    tier2_conf: float
+    answer: str
+    tier_used: str
+
+<span class="kw">def</span> <span class="fn">tier1_tfidf</span>(state: TriageState) -> TriageState:
+    <span class="c"># cheap classical classifier — near-zero cost</span>
+    score, answer = tfidf_classify(state[<span class="str">"email_text"</span>])
+    state[<span class="str">"tier1_conf"</span>] = score
+    <span class="kw">if</span> score >= <span class="num">0.85</span>:
+        state[<span class="str">"answer"</span>], state[<span class="str">"tier_used"</span>] = answer, <span class="str">"tier1"</span>
+    <span class="kw">return</span> state
+
+<span class="kw">def</span> <span class="fn">tier2_rag</span>(state: TriageState) -> TriageState:
+    <span class="c"># hybrid retrieval (BM25 + dense) -> Qdrant -> rerank</span>
+    cached = redis_semantic_cache.get(state[<span class="str">"email_text"</span>])
+    <span class="kw">if</span> cached:
+        state[<span class="str">"answer"</span>], state[<span class="str">"tier_used"</span>] = cached, <span class="str">"tier2_cache"</span>
+        <span class="kw">return</span> state
+    chunks = hybrid_retrieve(state[<span class="str">"email_text"</span>], k=<span class="num">8</span>)
+    score, answer = rerank_and_answer(chunks)
+    state[<span class="str">"tier2_conf"</span>] = score
+    <span class="kw">if</span> score >= <span class="num">0.78</span>:
+        state[<span class="str">"answer"</span>], state[<span class="str">"tier_used"</span>] = answer, <span class="str">"tier2"</span>
+        redis_semantic_cache.set(state[<span class="str">"email_text"</span>], answer)
+    <span class="kw">return</span> state
+
+<span class="kw">def</span> <span class="fn">tier3_llm_fallback</span>(state: TriageState) -> TriageState:
+    <span class="c"># last resort — local Llama 3.2 via Ollama, zero external cost</span>
+    state[<span class="str">"answer"</span>] = ollama_llm.generate(state[<span class="str">"email_text"</span>])
+    state[<span class="str">"tier_used"</span>] = <span class="str">"tier3_llm"</span>
+    <span class="kw">return</span> state
+
+<span class="kw">def</span> <span class="fn">route_after_tier1</span>(state: TriageState) -> str:
+    <span class="kw">return</span> END <span class="kw">if</span> state.get(<span class="str">"tier_used"</span>) == <span class="str">"tier1"</span> <span class="kw">else</span> <span class="str">"tier2_rag"</span>
+
+<span class="kw">def</span> <span class="fn">route_after_tier2</span>(state: TriageState) -> str:
+    <span class="kw">return</span> END <span class="kw">if</span> state.get(<span class="str">"tier_used"</span>, <span class="str">""</span>).startswith(<span class="str">"tier2"</span>) <span class="kw">else</span> <span class="str">"tier3_llm_fallback"</span>
+
+graph = StateGraph(TriageState)
+graph.add_node(<span class="str">"tier1_tfidf"</span>, tier1_tfidf)
+graph.add_node(<span class="str">"tier2_rag"</span>, tier2_rag)
+graph.add_node(<span class="str">"tier3_llm_fallback"</span>, tier3_llm_fallback)
+graph.set_entry_point(<span class="str">"tier1_tfidf"</span>)
+graph.add_conditional_edges(<span class="str">"tier1_tfidf"</span>, route_after_tier1)
+graph.add_conditional_edges(<span class="str">"tier2_rag"</span>, route_after_tier2)
+graph.add_edge(<span class="str">"tier3_llm_fallback"</span>, END)
+app = graph.compile()</pre>
+      </div>
+      <p class="bodytext"><b>Talk track:</b> "Each node returns updated state with a confidence score; conditional edges decide whether to stop or escalate. This is the part that replaced what would otherwise be a tangle of if/elif — LangGraph makes the escalation policy a graph I can visualize and unit-test node by node."</p>
+
+      <h3 class="minihead">2. Reversible PII anonymization with Presidio (Stage 3)</h3>
+      <div class="codeblock">
+        <div class="ch"><span><span class="dots"><span></span><span></span><span></span></span></span><span>pii_anonymizer.py</span></div>
+        <pre><span class="kw">from</span> presidio_analyzer <span class="kw">import</span> AnalyzerEngine
+<span class="kw">from</span> presidio_anonymizer <span class="kw">import</span> AnonymizerEngine
+<span class="kw">from</span> presidio_anonymizer.entities <span class="kw">import</span> OperatorConfig
+
+analyzer = AnalyzerEngine()
+anonymizer = AnonymizerEngine()
+
+<span class="kw">def</span> <span class="fn">anonymize</span>(text: str, language: str = <span class="str">"de"</span>) -> <span class="kw">tuple</span>[str, <span class="kw">dict</span>]:
+    results = analyzer.analyze(text=text, language=language)
+    <span class="c"># typed placeholders -> POLICY_NUM_1, CLAIM_ID_1, etc.</span>
+    operators = {
+        r.entity_type: OperatorConfig(
+            <span class="str">"replace"</span>, {<span class="str">"new_value"</span>: <span class="fn">f</span><span class="str">"&lt;{r.entity_type}_{r.start}&gt;"</span>}
+        ) <span class="kw">for</span> r <span class="kw">in</span> results
+    }
+    result = anonymizer.anonymize(text=text, analyzer_results=results, operators=operators)
+    placeholder_map = {<span class="fn">f</span><span class="str">"&lt;{r.entity_type}_{r.start}&gt;"</span>: text[r.start:r.end] <span class="kw">for</span> r <span class="kw">in</span> results}
+    <span class="kw">return</span> result.text, placeholder_map  <span class="c"># map lets us reverse it later</span>
+
+<span class="kw">def</span> <span class="fn">deanonymize</span>(llm_response: str, placeholder_map: <span class="kw">dict</span>) -> str:
+    <span class="kw">for</span> placeholder, real_value <span class="kw">in</span> placeholder_map.items():
+        llm_response = llm_response.replace(placeholder, real_value)
+    <span class="kw">return</span> llm_response</pre>
+      </div>
+      <p class="bodytext"><b>Talk track:</b> "The placeholder map is the reversible part — it never leaves our service boundary, so the LLM only ever reasons over `&lt;CLAIM_ID_142&gt;` style tokens, and we substitute real values back in only in the final response, after the LLM has finished generating."</p>
+
+      <h3 class="minihead">3. RAGAS faithfulness evaluation loop (Stage 6)</h3>
+      <div class="codeblock">
+        <div class="ch"><span><span class="dots"><span></span><span></span><span></span></span></span><span>eval_harness.py</span></div>
+        <pre><span class="kw">from</span> ragas <span class="kw">import</span> evaluate
+<span class="kw">from</span> ragas.metrics <span class="kw">import</span> faithfulness, answer_relevancy
+<span class="kw">from</span> datasets <span class="kw">import</span> Dataset
+
+<span class="kw">def</span> <span class="fn">run_eval</span>(samples: <span class="kw">list</span>[<span class="kw">dict</span>]) -> <span class="kw">dict</span>:
+    <span class="c"># samples: [{question, answer, contexts, ground_truth}, ...]</span>
+    ds = Dataset.from_list(samples)
+    scores = evaluate(ds, metrics=[faithfulness, answer_relevancy])
+    <span class="kw">return</span> scores
+
+<span class="c"># gate: only ship a chunking/retrieval change if faithfulness improves</span>
+<span class="kw">def</span> <span class="fn">should_ship</span>(baseline: float, candidate: float, min_delta: float = <span class="num">0.02</span>) -> bool:
+    <span class="kw">return</span> candidate - baseline >= min_delta</pre>
+      </div>
+      <p class="bodytext"><b>Talk track:</b> "This is what turned 'I tried semantic chunking and it felt better' into 'semantic chunking moved faithfulness from 0.72 to 0.91, here's the eval run.' The gate function is the part I'd point to if asked how I avoided shipping changes on vibes."</p>
+    </section>
+
+    <!-- ============ DSA SECTION ============ -->
+    <section class="stage" id="dsa" data-title="DSA">
+      <div class="stage-head">
+        <div class="stage-num">＋</div>
+        <div class="stage-titles"><h2>DSA, framed through ICPA</h2><div class="sub">// the same problems, but with your project as the motivating example</div></div>
+      </div>
+      <div class="stage-prompt">Your mock-interview gap was applying RAG-flavored thinking to plain DSA questions. The fix isn't avoiding ICPA — it's using it to explain <i>why</i> a data structure fits, then dropping into clean, generic code.</div>
+
+      <div class="card dsa-card">
+        <div class="card-label"><span class="sw"></span>LRU Cache → maps to your Redis semantic cache</div>
+        <div class="codeblock">
+          <div class="ch"><span><span class="dots"><span></span><span></span><span></span></span></span><span>lru_cache.py</span></div>
+          <pre><span class="kw">from</span> collections <span class="kw">import</span> OrderedDict
+
+<span class="kw">class</span> <span class="fn">LRUCache</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, capacity: int):
+        self.cache = OrderedDict()
+        self.capacity = capacity
+
+    <span class="kw">def</span> <span class="fn">get</span>(self, key: str):
+        <span class="kw">if</span> key <span class="kw">not in</span> self.cache:
+            <span class="kw">return</span> <span class="kw">None</span>
+        self.cache.move_to_end(key)  <span class="c"># mark as recently used</span>
+        <span class="kw">return</span> self.cache[key]
+
+    <span class="kw">def</span> <span class="fn">put</span>(self, key: str, value):
+        <span class="kw">if</span> key <span class="kw">in</span> self.cache:
+            self.cache.move_to_end(key)
+        self.cache[key] = value
+        <span class="kw">if</span> <span class="kw">len</span>(self.cache) > self.capacity:
+            self.cache.popitem(last=<span class="kw">False</span>)  <span class="c"># evict least-recently-used</span></pre>
+        </div>
+        <div class="why"><b>Why it's not a coincidence:</b> O(1) get/put via a hashmap + doubly linked list is exactly what backs production semantic caches conceptually — though Redis itself handles eviction. If asked to implement LRU from scratch, this is the canonical answer; <i>then</i> you can add "this is conceptually similar to why our Redis cache hit ~85% — recent/frequent queries stay hot."</div>
+      </div>
+
+      <div class="card dsa-card">
+        <div class="card-label"><span class="sw"></span>Top-K retrieval → maps to vector search reranking</div>
+        <div class="codeblock">
+          <div class="ch"><span><span class="dots"><span></span><span></span><span></span></span></span><span>top_k_heap.py</span></div>
+          <pre><span class="kw">import</span> heapq
+
+<span class="kw">def</span> <span class="fn">top_k_scores</span>(scores: <span class="kw">list</span>[<span class="kw">tuple</span>[str, float]], k: int) -> <span class="kw">list</span>[<span class="kw">tuple</span>[str, float]]:
+    <span class="c"># min-heap of size k -> O(n log k) instead of O(n log n) full sort</span>
+    heap = []
+    <span class="kw">for</span> doc_id, score <span class="kw">in</span> scores:
+        <span class="kw">if</span> <span class="kw">len</span>(heap) < k:
+            heapq.heappush(heap, (score, doc_id))
+        <span class="kw">elif</span> score > heap[<span class="num">0</span>][<span class="num">0</span>]:
+            heapq.heapreplace(heap, (score, doc_id))
+    <span class="kw">return</span> <span class="kw">sorted</span>(heap, reverse=<span class="kw">True</span>)</pre>
+        </div>
+        <div class="why"><b>Why it's not a coincidence:</b> retrieving top-k chunks before reranking is a top-k selection problem. Naming the complexity improvement (O(n log k) vs full sort) is the detail that signals you understand retrieval isn't "magic," it's a heap.</div>
+      </div>
+
+      <div class="card dsa-card">
+        <div class="card-label"><span class="sw"></span>Sliding window → maps to chunking strategy</div>
+        <div class="codeblock">
+          <div class="ch"><span><span class="dots"><span></span><span></span><span></span></span></span><span>sliding_window_chunks.py</span></div>
+          <pre><span class="kw">def</span> <span class="fn">chunk_with_overlap</span>(tokens: <span class="kw">list</span>[str], size: int = <span class="num">256</span>, overlap: int = <span class="num">32</span>) -> <span class="kw">list</span>[<span class="kw">list</span>[str]]:
+    chunks = []
+    i = <span class="num">0</span>
+    <span class="kw">while</span> i < <span class="kw">len</span>(tokens):
+        chunks.append(tokens[i:i + size])
+        i += (size - overlap)  <span class="c"># step less than window size = overlap</span>
+    <span class="kw">return</span> chunks</pre>
+        </div>
+        <div class="why"><b>Why it's not a coincidence:</b> this is the naive version that caused your Stage 8 failure (claim context split across boundaries) — a perfect setup to say "I started here, then moved to semantic chunking that splits on claim boundaries instead of fixed token counts."</div>
+      </div>
+
+      <div class="card dsa-card">
+        <div class="card-label"><span class="sw"></span>Gap you flagged: core ML outside the LLM frame</div>
+        <p class="bodytext" style="margin-top:8px;margin-bottom:0;">Practice explaining <b>overfitting</b> and <b>class imbalance</b> with zero reference to RAG or LLMs at all — e.g. "overfitting is when a model memorizes training noise instead of generalizable signal, measurable as a train/validation accuracy gap" and "class imbalance is handled via stratified sampling, class weighting, or SMOTE, not just more data." Interviewers testing this gap want to see you can reason about ML fundamentals independent of your current stack.</p>
+      </div>
+    </section>
+
+    <!-- ============ GLOSSARY ============ -->
+    <section class="stage" id="glossary" data-title="Glossary">
+      <div class="stage-head">
+        <div class="stage-num">＋</div>
+        <div class="stage-titles"><h2>Key terms that create impact</h2><div class="sub">// say these, not their generic equivalents</div></div>
+      </div>
+      <div class="stage-prompt">The exact noun you choose signals depth. This is the difference between "we filtered the data" and "we applied reciprocal rank fusion."</div>
+
+      <div class="card">
+        <dl>
+          <div class="term"><dt>RAGAS faithfulness</dt><dd>Metric scoring whether a generated answer is actually supported by retrieved context, vs. just topically relevant. Your headline number: 72% → 91%.</dd></div>
+          <div class="term"><dt>Hybrid retrieval (RRF)</dt><dd>Combining sparse (BM25) and dense (embedding) search results via Reciprocal Rank Fusion — catches both keyword matches and semantic matches.</dd></div>
+          <div class="term"><dt>Cross-encoder reranking</dt><dd>A second, more expensive model that re-scores the top-k retrieved chunks for relevance before they're passed to the LLM — corrects for the first-pass retriever's blind spots.</dd></div>
+          <div class="term"><dt>MMR (Maximal Marginal Relevance)</dt><dd>Retrieval re-ranking that balances relevance against diversity, so you don't get 8 near-duplicate chunks for a multi-claim email.</dd></div>
+          <div class="term"><dt>Semantic caching</dt><dd>Caching by embedding similarity of the query, not exact string match — lets near-duplicate questions hit the cache. Drove your ~85% hit rate.</dd></div>
+          <div class="term"><dt>Escalation rate</dt><dd>% of requests that couldn't be resolved at a cheap tier and had to fall through to the LLM — your cost proxy metric. 40% → 12%.</dd></div>
+          <div class="term"><dt>Reversible PII anonymization</dt><dd>Typed placeholder substitution (not one-way redaction) that allows de-anonymization of the final response — required for GDPR Art. 32 while still letting the LLM reason over structure.</dd></div>
+          <div class="term"><dt>KEDA</dt><dd>Kubernetes Event-Driven Autoscaler — scales pods based on external metrics (queue depth, request rate) rather than just CPU, used to absorb email-volume spikes on EKS.</dd></div>
+          <div class="term"><dt>State graph orchestration</dt><dd>LangGraph's model of an agent/pipeline as explicit nodes and conditional edges — replaces brittle nested conditionals with a visualizable, testable graph.</dd></div>
+          <div class="term"><dt>Three-tier cascade</dt><dd>Cost-ordered escalation (cheap → moderate → expensive) where each tier only runs if the previous one's confidence was insufficient — the core architectural idea of ICPA.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="endnote">
+      <p>Pipeline compiled. 8/8 stages assembled. Anchor project: <span class="sig">ICPA — Vodafone</span>.</p>
+    </div>
+
+  </main>
+
+  <!-- RIGHT: live answer assembler -->
+  <aside class="assembler">
+    <div class="assembler-head">
+      <div class="at">Live answer assembler</div>
+      <div class="sub2">Scroll the stages — your spoken 90-second answer builds here.</div>
+    </div>
+    <div class="assembler-body" id="assemblerBody">
+      <div class="seg" data-stage="s1"><span class="tag">01 · Objective</span>Vodafone's claims team was manually triaging ~50,000 German emails a day, so I built ICPA to automate triage at that volume.</div>
+      <div class="seg" data-stage="s2"><span class="tag">02 · Role</span>I owned the retrieval and orchestration layer — the LangGraph architecture, embedding selection, the Qdrant migration, and the PII layer.</div>
+      <div class="seg" data-stage="s3"><span class="tag">03 · Data</span>It was unstructured German correspondence with attachments, anonymized via Presidio with reversible placeholders before anything touched the LLM.</div>
+      <div class="seg" data-stage="s4"><span class="tag">04 · Tools</span>I designed a three-tier cascade — TF-IDF, then RAG on Qdrant with Redis caching, then a local Llama 3.2 fallback — ordered by cost.</div>
+      <div class="seg" data-stage="s5"><span class="tag">05 · Process</span>I built the cheapest tier first, layered RAG on top, added the LLM fallback last, and ran RAGAS evaluation on every change.</div>
+      <div class="seg" data-stage="s6"><span class="tag">06 · Insight</span>Most failures were hallucinations, not retrieval misses — measuring faithfulness took us from 72% to 91% and cut escalation from 40% to 12%.</div>
+      <div class="seg" data-stage="s7"><span class="tag">07 · Impact</span>About 95% of daily volume now resolves with zero external LLM cost, freeing analysts to focus only on genuinely ambiguous cases.</div>
+      <div class="seg" data-stage="s8"><span class="tag">08 · Learning</span>Multi-claim emails broke naive chunking; moving to semantic chunking taught me retrieval problems are usually data-structuring problems.</div>
+    </div>
+    <div class="assembler-foot">
+      Target runtime: <span class="timer">~90 sec</span> spoken aloud · 8 segments · 0 filler words
+    </div>
+  </aside>
+
+</div>
+
+<script>
+const stages = document.querySelectorAll('.stage');
+const railLinks = document.querySelectorAll('.rail a');
+const segs = document.querySelectorAll('.assembler-body .seg');
+const progressFill = document.getElementById('progressFill');
+const topLabel = document.getElementById('topLabel');
+
+const stageOrder = ['s1','s2','s3','s4','s5','s6','s7','s8'];
+
+function onScroll(){
+  // progress bar across whole doc
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = Math.min(100, (scrollTop / docHeight) * 100);
+  progressFill.style.width = pct + '%';
+
+  let currentId = null;
+  stages.forEach(stage => {
+    const rect = stage.getBoundingClientRect();
+    if(rect.top <= 140 && rect.bottom > 140){
+      currentId = stage.id;
+    }
+  });
+
+  if(currentId){
+    railLinks.forEach(a=>{
+      a.classList.toggle('active', a.getAttribute('href') === '#'+currentId);
+    });
+    const idx = stageOrder.indexOf(currentId);
+    if(idx >= 0){
+      topLabel.textContent = `STAGE ${idx+1} / 8`;
+      segs.forEach(seg=>{
+        const segIdx = stageOrder.indexOf(seg.dataset.stage);
+        seg.classList.toggle('lit', segIdx <= idx);
+      });
+    } else {
+      topLabel.textContent = currentId.toUpperCase();
+    }
+  }
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+</script>
+
+</body>
+</html>
